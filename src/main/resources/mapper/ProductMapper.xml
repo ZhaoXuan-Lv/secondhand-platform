@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.secondhand.mapper.ProductMapper">
+
+    <sql id="productCols">
+        p.id, p.user_id, p.category_id, p.title, p.description, p.price, p.original_price,
+        p.images, p.status, p.view_count, p.stock, p.create_time, p.update_time
+    </sql>
+
+    <sql id="searchWhere">
+        <where>
+            p.status = 0
+            <if test="keyword != null and keyword != ''">
+                AND (p.title LIKE CONCAT('%', #{keyword}, '%') OR p.description LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="categoryId != null">
+                AND p.category_id = #{categoryId}
+            </if>
+        </where>
+    </sql>
+
+    <select id="search" resultType="com.secondhand.entity.Product">
+        SELECT <include refid="productCols"/>,
+               c.name AS category_name,
+               COALESCE(NULLIF(u.nickname, ''), u.username) AS seller_name
+        FROM t_product p
+        LEFT JOIN t_user u ON u.id = p.user_id
+        LEFT JOIN t_category c ON c.id = p.category_id
+        <include refid="searchWhere"/>
+        <choose>
+            <when test="sort == 'price_asc'">ORDER BY p.price ASC, p.id DESC</when>
+            <when test="sort == 'price_desc'">ORDER BY p.price DESC, p.id DESC</when>
+            <when test="sort == 'hot'">ORDER BY p.view_count DESC, p.id DESC</when>
+            <otherwise>ORDER BY p.create_time DESC, p.id DESC</otherwise>
+        </choose>
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countSearch" resultType="long">
+        SELECT COUNT(*) FROM t_product p
+        <include refid="searchWhere"/>
+    </select>
+
+    <select id="findById" resultType="com.secondhand.entity.Product">
+        SELECT <include refid="productCols"/>,
+               c.name AS category_name,
+               COALESCE(NULLIF(u.nickname, ''), u.username) AS seller_name
+        FROM t_product p
+        LEFT JOIN t_user u ON u.id = p.user_id
+        LEFT JOIN t_category c ON c.id = p.category_id
+        WHERE p.id = #{id}
+    </select>
+
+    <select id="findByUserId" resultType="com.secondhand.entity.Product">
+        SELECT <include refid="productCols"/>,
+               c.name AS category_name,
+               COALESCE(NULLIF(u.nickname, ''), u.username) AS seller_name
+        FROM t_product p
+        LEFT JOIN t_user u ON u.id = p.user_id
+        LEFT JOIN t_category c ON c.id = p.category_id
+        WHERE p.user_id = #{userId} AND p.status &lt;&gt; 3
+        ORDER BY p.id DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_product
+            (user_id, category_id, title, description, price, original_price, images, status, view_count, stock)
+        VALUES
+            (#{userId}, #{categoryId}, #{title}, #{description}, #{price}, #{originalPrice}, #{images}, #{status}, #{viewCount}, #{stock})
+    </insert>
+
+    <update id="update">
+        UPDATE t_product
+        SET title = #{title},
+            description = #{description},
+            category_id = #{categoryId},
+            price = #{price},
+            original_price = #{originalPrice},
+            images = #{images},
+            stock = #{stock}
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE t_product SET status = #{status} WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <update id="softDelete">
+        UPDATE t_product SET status = 3 WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <update id="increaseViewCount">
+        UPDATE t_product SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="decreaseStock">
+        UPDATE t_product
+        SET stock = stock - #{quantity}
+        WHERE id = #{id} AND status = 0 AND stock &gt;= #{quantity}
+    </update>
+
+    <update id="increaseStock">
+        UPDATE t_product SET stock = stock + #{quantity} WHERE id = #{id}
+    </update>
+
+    <update id="markSoldOutIfZero">
+        UPDATE t_product SET status = 1 WHERE id = #{id} AND stock = 0
+    </update>
+
+    <update id="resetOnSaleIfSold">
+        UPDATE t_product SET status = 0 WHERE id = #{id} AND status = 1 AND stock &gt; 0
+    </update>
+</mapper>

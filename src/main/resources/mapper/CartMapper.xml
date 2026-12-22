@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.secondhand.mapper.CartMapper">
+
+    <select id="findByUserId" resultType="com.secondhand.entity.CartItem">
+        SELECT c.id, c.product_id, c.quantity, p.title, p.price, p.stock, p.status, p.images
+        FROM t_cart c
+        JOIN t_product p ON p.id = c.product_id
+        WHERE c.user_id = #{userId}
+        ORDER BY c.id DESC
+    </select>
+
+    <select id="findById" resultType="com.secondhand.entity.Cart">
+        SELECT id, user_id, product_id, quantity, create_time
+        FROM t_cart
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByUserAndProduct" resultType="com.secondhand.entity.Cart">
+        SELECT id, user_id, product_id, quantity, create_time
+        FROM t_cart
+        WHERE user_id = #{userId} AND product_id = #{productId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_cart (user_id, product_id, quantity)
+        VALUES (#{userId}, #{productId}, #{quantity})
+    </insert>
+
+    <update id="updateQuantity">
+        UPDATE t_cart SET quantity = #{quantity} WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM t_cart WHERE id = #{id} AND user_id = #{userId}
+    </delete>
+</mapper>

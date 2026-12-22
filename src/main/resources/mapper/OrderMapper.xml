@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.secondhand.mapper.OrderMapper">
+
+    <sql id="orderCols">
+        o.id, o.order_no, o.buyer_id, o.seller_id, o.product_id, o.quantity, o.total_price,
+        o.status, o.create_time, o.pay_time, o.ship_time, o.confirm_time
+    </sql>
+
+    <sql id="displayCols">
+        p.title AS product_title,
+        p.images AS product_images,
+        COALESCE(NULLIF(b.nickname, ''), b.username) AS buyer_name,
+        COALESCE(NULLIF(s.nickname, ''), s.username) AS seller_name
+    </sql>
+
+    <sql id="orderJoins">
+        FROM t_order o
+        LEFT JOIN t_product p ON p.id = o.product_id
+        LEFT JOIN t_user b ON b.id = o.buyer_id
+        LEFT JOIN t_user s ON s.id = o.seller_id
+    </sql>
+
+    <sql id="orderWhere">
+        <where>
+            <choose>
+                <when test="role == 'buyer'">o.buyer_id = #{userId}</when>
+                <when test="role == 'seller'">o.seller_id = #{userId}</when>
+                <otherwise>(o.buyer_id = #{userId} OR o.seller_id = #{userId})</otherwise>
+            </choose>
+            <if test="status != null">
+                AND o.status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="findById" resultType="com.secondhand.entity.Order">
+        SELECT <include refid="orderCols"/>, <include refid="displayCols"/>
+        <include refid="orderJoins"/>
+        WHERE o.id = #{id}
+    </select>
+
+    <select id="search" resultType="com.secondhand.entity.Order">
+        SELECT <include refid="orderCols"/>, <include refid="displayCols"/>
+        <include refid="orderJoins"/>
+        <include refid="orderWhere"/>
+        ORDER BY o.id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countSearch" resultType="long">
+        SELECT COUNT(*) FROM t_order o
+        <include refid="orderWhere"/>
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_order (order_no, buyer_id, seller_id, product_id, quantity, total_price, status)
+        VALUES (#{orderNo}, #{buyerId}, #{sellerId}, #{productId}, #{quantity}, #{totalPrice}, #{status})
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE t_order
+        SET status = #{toStatus},
+            pay_time = CASE WHEN #{toStatus} = 1 THEN NOW() ELSE pay_time END,
+            ship_time = CASE WHEN #{toStatus} = 2 THEN NOW() ELSE ship_time END,
+            confirm_time = CASE WHEN #{toStatus} = 3 THEN NOW() ELSE confirm_time END
+        WHERE id = #{id} AND status = #{fromStatus}
+    </update>
+
+    <select id="countCompleted" resultType="int">
+        SELECT COUNT(*) FROM t_order
+        WHERE buyer_id = #{buyerId} AND product_id = #{productId} AND status = 3
+    </select>
+
+    <delete id="deleteById">
+        DELETE FROM t_order WHERE id = #{id}
+    </delete>
+</mapper>

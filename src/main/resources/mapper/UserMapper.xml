@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.secondhand.mapper.UserMapper">
+
+    <select id="findByUsername" resultType="com.secondhand.entity.User">
+        SELECT id, username, password, nickname, email, phone, avatar, role, status, create_time, update_time
+        FROM t_user
+        WHERE username = #{username}
+    </select>
+
+    <select id="findById" resultType="com.secondhand.entity.User">
+        SELECT id, username, password, nickname, email, phone, avatar, role, status, create_time, update_time
+        FROM t_user
+        WHERE id = #{id}
+    </select>
+
+    <select id="countByUsername" resultType="int">
+        SELECT COUNT(*) FROM t_user WHERE username = #{username}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_user (username, password, nickname, email, phone, avatar, role, status)
+        VALUES (#{username}, #{password}, #{nickname}, #{email}, #{phone}, #{avatar}, #{role}, #{status})
+    </insert>
+</mapper>
