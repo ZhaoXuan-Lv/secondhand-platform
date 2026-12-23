@@ -4,6 +4,9 @@
 -- 用法：用 MySQL 客户端（如 mysql 命令行、DBeaver）执行本脚本
 -- =====================================================
 
+-- 客户端连接使用 utf8mb4，避免 Docker 初始化时中文分类乱码
+SET NAMES utf8mb4;
+
 CREATE DATABASE IF NOT EXISTS secondplatform
   DEFAULT CHARACTER SET utf8mb4
   COLLATE utf8mb4_0900_ai_ci;
