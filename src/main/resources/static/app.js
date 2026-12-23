@@ -463,14 +463,14 @@ async function renderOrders() {
             <span>订单号：${esc(o.orderNo)}</span>
             <span>${esc((o.createTime || '').replace('T', ' '))}</span>
           </div>
-          <div class="order-main">
+          <a class="order-main order-link" href="#/product/${o.productId}">
             ${coverHtml(o.productImages, true)}
             <div class="grow">
-              <a href="#/product/${o.productId}"><strong>${esc(o.productTitle || '商品 #' + o.productId)}</strong></a>
+              <strong>${esc(o.productTitle || '商品 #' + o.productId)}</strong>
               <div class="muted">${money(o.totalPrice)} × ${o.quantity} 件 · 买家 ${esc(o.buyerName || '')} · 卖家 ${esc(o.sellerName || '')}</div>
             </div>
             <span class="badge ${o.status === 3 ? 'ok' : ''}">${ORDER_STATUS[o.status] || o.status}</span>
-          </div>
+          </a>
           <div class="order-actions">
             ${orderState.role === 'buyer' && o.status === 0 ? `<button class="small" data-action="pay" data-id="${o.id}">去支付</button>` : ''}
             ${orderState.role === 'buyer' && o.status === 0 ? `<button class="small outline" data-action="cancel" data-id="${o.id}">取消订单</button>` : ''}
