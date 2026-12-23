@@ -131,3 +131,13 @@ python scripts/smoke_test.py
 
 - 本地开发默认的数据库账号密码只用于演示，请勿用于生产；生产请通过环境变量修改。
 - 图片目前是存 URL 数组（JSON 字段），后续可接入文件上传 / 对象存储。
+
+## 许可证
+
+本项目采用 **PolyForm Noncommercial License 1.0.0**：
+
+- 可以用于学习、个人使用、作品展示等**非商业用途**
+- 未经作者书面许可，**禁止商业使用、二次售卖、打包上架**
+- 详见 [LICENSE](LICENSE)
+
+Copyright (c) 2026 吕赵轩
