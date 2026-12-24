@@ -76,6 +76,7 @@ docker compose up -d --build
 ```
 
 - 访问 `http://服务器IP/`（Nginx → 后端 8080）
+- 当前线上地址：<http://123.206.214.136/>
 - 首次启动 MySQL 容器会自动执行 `db/init-mysql.sql`
 - MySQL 端口不对外暴露；云服务器安全组只需放行 22 / 80
 - 若服务器内存较小，可在 compose 里给 backend 加 JVM 参数 `-Xmx256m`
