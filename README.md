@@ -4,7 +4,7 @@
 
 后端按 Controller → Service → Mapper（MyBatis）→ MySQL 分层；前端是同源部署的单页应用（hash 路由）。
 
-同一个 Spring Boot 服务还提供 **FinanceManager Android App 的云账号与全量备份接口**（`/api/finance/...`，独立表、Bearer token）。
+同一个 Spring Boot 服务还提供 **FinanceManager Android App 的云账号与全量备份接口**（`/api/finance/...`，Bearer token）。
 
 ## 技术栈
 
@@ -30,7 +30,7 @@
 - **接口文档**：Swagger UI
 - **测试**：JUnit 5 + Mockito 单元测试，接口冒烟测试脚本
 - **部署**：Dockerfile、Docker Compose（MySQL + 后端 + Nginx）、GitHub Actions CI
-- **FinanceManager 扩展**：独立云账号（注册 / 登录 / 退出 / me）与每账号一份的全量 JSON 备份（读取 / 保存），使用 Bearer token
+- **FinanceManager 扩展**：云账号（注册 / 登录 / 退出 / me）与每账号一份的全量 JSON 备份（读取 / 保存），使用 Bearer token
 
 ## 目录结构
 
@@ -116,7 +116,7 @@ docker compose up -d --build
 | POST | `/api/orders/{id}/cancel` | 取消待付款订单（恢复库存） |
 | DELETE | `/api/orders/{id}` | **删除订单记录**（仅已完成/已取消的订单，买家或卖家可删） |
 | GET/POST | `/api/products/{productId}/comments` | 商品评价列表 / 发表评价 |
-| POST | `/api/finance/auth/register` | FinanceManager 注册（独立于 `t_user`），返回 Bearer token |
+| POST | `/api/finance/auth/register` | FinanceManager 注册，返回 Bearer token |
 | POST | `/api/finance/auth/login` | FinanceManager 登录，返回新的 Bearer token |
 | POST | `/api/finance/auth/logout` | FinanceManager 注销当前 token |
 | GET | `/api/finance/auth/me` | FinanceManager 当前登录用户 |

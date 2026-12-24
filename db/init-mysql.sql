@@ -111,7 +111,7 @@ INSERT IGNORE INTO t_category (name, sort_order) VALUES
 SHOW TABLES;
 
 -- =====================================================
--- FinanceManager 云账号 / 云备份（与二手平台用户表隔离）
+-- FinanceManager 云账号 / 云备份
 -- =====================================================
 CREATE TABLE IF NOT EXISTS t_finance_user (
     id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
