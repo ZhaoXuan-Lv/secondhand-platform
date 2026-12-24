@@ -4,15 +4,13 @@
 
 后端按 Controller → Service → Mapper（MyBatis）→ MySQL 分层；前端是同源部署的单页应用（hash 路由）。
 
-同一个 Spring Boot 服务还提供 **FinanceManager Android App 的云账号与全量备份接口**（`/api/finance/...`，Bearer token）。
-
 ## 技术栈
 
 | 层 | 技术 |
 |---|---|
 | 语言 / 框架 | Java 21、Spring Boot 3.3.5、Spring MVC |
 | 持久层 | MyBatis 3.0.4（XML Mapper）、MySQL 8、HikariCP |
-| 安全 | BCrypt 密码加密（spring-security-crypto）、HttpSession 登录态（二手平台）；Bearer token（FinanceManager，服务端只存 SHA-256，30 天过期）、参数校验（Bean Validation） |
+| 安全 | BCrypt 密码加密（spring-security-crypto）、HttpSession 登录态、参数校验（Bean Validation） |
 | 接口文档 | springdoc-openapi（Swagger UI） |
 | 前端 | 原生 HTML / CSS / JavaScript（单页应用，hash 路由） |
 | 测试 | JUnit 5 + Mockito 单元测试；Python 接口冒烟测试脚本 |
@@ -30,7 +28,6 @@
 - **接口文档**：Swagger UI
 - **测试**：JUnit 5 + Mockito 单元测试，接口冒烟测试脚本
 - **部署**：Dockerfile、Docker Compose（MySQL + 后端 + Nginx）、GitHub Actions CI
-- **FinanceManager 扩展**：云账号（注册 / 登录 / 退出 / me）与每账号一份的全量 JSON 备份（读取 / 保存），使用 Bearer token
 
 ## 目录结构
 
@@ -39,12 +36,11 @@ secondhand-platform/
 ├─ pom.xml
 ├─ Dockerfile / docker-compose.yml / nginx.conf
 ├─ db/init-mysql.sql              # 建库 + 建表 + 默认分类
-├─ db/finance-upgrade.sql         # 已有库升级：FinanceManager 的 3 张表（可重复执行）
 ├─ scripts/smoke_test.py          # 接口冒烟测试（需先启动应用）
 ├─ .github/workflows/ci.yml      # push 自动测试 + 打包
 └─ src/
    ├─ main/java/com/secondhand/
-   │  ├─ controller/             # 8 个 REST Controller（含 FinanceManager 账号 / 备份）
+   │  ├─ controller/             # 6 个 REST Controller
    │  ├─ service/                # 业务逻辑（事务、状态机、权限）
    │  ├─ mapper/                 # MyBatis Mapper 接口
    │  ├─ entity/  dto/  common/  # 实体 / 请求对象 / 统一返回与异常
@@ -81,11 +77,8 @@ docker compose up -d --build
 
 - 访问 `http://服务器IP/`（Nginx → 后端 8080）
 - 首次启动 MySQL 容器会自动执行 `db/init-mysql.sql`
-- 已有数据库升级：执行 `docker compose exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" secondplatform' < db/finance-upgrade.sql`（`init-mysql.sql` 也已包含 FinanceManager 的 3 张表）
 - MySQL 端口不对外暴露；云服务器安全组只需放行 22 / 80
 - 若服务器内存较小，可在 compose 里给 backend 加 JVM 参数 `-Xmx256m`
-
-当前线上部署：<http://123.206.214.136>。服务器目前只开放 HTTP 80；正式使用时应在 Nginx 前补 HTTPS。
 
 ## 主要接口
 
@@ -116,16 +109,8 @@ docker compose up -d --build
 | POST | `/api/orders/{id}/cancel` | 取消待付款订单（恢复库存） |
 | DELETE | `/api/orders/{id}` | **删除订单记录**（仅已完成/已取消的订单，买家或卖家可删） |
 | GET/POST | `/api/products/{productId}/comments` | 商品评价列表 / 发表评价 |
-| POST | `/api/finance/auth/register` | FinanceManager 注册，返回 Bearer token |
-| POST | `/api/finance/auth/login` | FinanceManager 登录，返回新的 Bearer token |
-| POST | `/api/finance/auth/logout` | FinanceManager 注销当前 token |
-| GET | `/api/finance/auth/me` | FinanceManager 当前登录用户 |
-| GET | `/api/finance/backup` | FinanceManager 读取当前账号的备份；没有时 `data` 为 `null` |
-| PUT | `/api/finance/backup` | FinanceManager 保存 / 覆盖当前账号的全量备份，body `{"payload":"<JSON 字符串>"}` |
 
 统一返回格式：`{ "code": 0, "message": "ok", "data": ... }`；`code != 0` 时 HTTP 状态码一致（400/401/403/404/409/500）。
-
-FinanceManager 的 6 个接口需要带 `Authorization: Bearer <token>`（注册 / 登录除外）。相关表：`t_finance_user`（BCrypt 密码）、`t_finance_session`（token 的 SHA-256 + 到期时间）、`t_finance_backup`（每用户一行 `LONGTEXT` 备份）。普通二手平台接口仍使用 HttpSession，两者互不影响。
 
 ## 测试
 
@@ -146,7 +131,6 @@ python scripts/smoke_test.py
 
 - 本地开发默认的数据库账号密码只用于演示，请勿用于生产；生产请通过环境变量修改。
 - 图片目前是存 URL 数组（JSON 字段），后续可接入文件上传 / 对象存储。
-- FinanceManager 备份接口单次 payload 上限 2,000,000 字符；备份内容由客户端生成，服务端仅做登录鉴权与存取。
 
 ## 许可证
 
